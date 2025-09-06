@@ -1,0 +1,25 @@
+const mongoose = require('mongoose');
+const User = require('./User');
+
+const refreshTokenSchema = new mongoose.Schema({
+    token: {
+        type: String,
+        required: true,
+        unique: true,
+    },
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+    },
+    expiresAt: {
+        type: Date,
+        required: true,
+    }
+}, { timestamps: true });
+
+// TTL index: MongoDB will delete expired tokens automatically
+refreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+const RefreshToken = mongoose.model('RefreshToken', refreshTokenSchema);
+module.exports = RefreshToken;
